@@ -1,19 +1,36 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    // Movement properties
     public float speed = 5.0f;
+    public float turnSpeed = 25.0f;
+
+
+    // Enables input bindings for the Vehicle in Unity inspector
+    private InputAction moveAction;
+
+    // To store the translation vector based on player's directional input
+    private Vector2 moveInput;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        // Initialise key listening for user directional input
+        moveAction.Enable();
     }
 
     // Update is called once per frame
     void Update()
     {
-        // transform.Translate(0, 0, 0.01F);
-        transform.Translate(Vector3.forward * Time.deltaTime * speed);
+        // Read key-press vector from user directional input
+        moveInput = moveAction.ReadValue<Vector2>();
+
+        // Forward/Backward
+        transform.Translate(Vector3.forward * Time.deltaTime * speed * moveInput.y);
+
+        // Left/Right
+        transform.Rotate(Vector3.up, Time.deltaTime * turnSpeed * moveInput.x);
     }
 }
