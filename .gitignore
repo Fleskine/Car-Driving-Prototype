@@ -139,3 +139,5 @@ crashlytics-build.properties
 
 ### VisualStudioCode ###
 .vscode/
+
+.fake

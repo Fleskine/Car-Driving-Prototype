@@ -9,7 +9,7 @@ public class PlayerController : MonoBehaviour
 
 
     // Enables input bindings for the Vehicle in Unity inspector
-    private InputAction moveAction;
+    public InputAction MoveAction;
 
     // To store the translation vector based on player's directional input
     private Vector2 moveInput;
@@ -18,19 +18,19 @@ public class PlayerController : MonoBehaviour
     void Start()
     {
         // Initialise key listening for user directional input
-        moveAction.Enable();
+        MoveAction.Enable();
     }
 
     // Update is called once per frame
     void Update()
     {
         // Read key-press vector from user directional input
-        moveInput = moveAction.ReadValue<Vector2>();
+        moveInput = MoveAction.ReadValue<Vector2>();
 
         // Forward/Backward
         transform.Translate(Vector3.forward * Time.deltaTime * speed * moveInput.y);
 
         // Left/Right
-        transform.Rotate(Vector3.up, Time.deltaTime * turnSpeed * moveInput.x);
+        transform.Rotate(Vector3.up * Time.deltaTime * turnSpeed * moveInput.x);
     }
 }
