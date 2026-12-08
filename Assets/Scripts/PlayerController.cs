@@ -31,6 +31,6 @@ public class PlayerController : MonoBehaviour
         transform.Translate(Vector3.forward * Time.deltaTime * speed * moveInput.y);
 
         // Left/Right
-        transform.Rotate(Vector3.up * Time.deltaTime * turnSpeed * moveInput.x);
+        transform.Rotate(Vector3.up * Time.deltaTime * turnSpeed * moveInput.x * moveInput.y);
     }
 }
