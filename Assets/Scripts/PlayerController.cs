@@ -32,5 +32,12 @@ public class PlayerController : MonoBehaviour
 
         // Left/Right
         transform.Rotate(Vector3.up * Time.deltaTime * turnSpeed * moveInput.x * moveInput.y);
+
+    }
+
+    public void ResetPlayerPosition()
+    {
+        transform.position = new Vector3(0, 0, 0);
+        transform.rotation = Quaternion.identity;
     }
 }
