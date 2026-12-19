@@ -77,6 +77,11 @@ public class RoadGenerator : MonoBehaviour
         chunksCrossed++;
         currentChunkIndex = chunksCrossed - 1;
 
+        Debug.Log("Chunks Crossed: " + chunksCrossed);
+        Debug.Log("Current Chunk Index: " + currentChunkIndex);
+
+
+
         if(chunksCrossed >= roadChunksToGenerate) ResetRoadChunk();
         
         if(chunksCrossed > 2)
