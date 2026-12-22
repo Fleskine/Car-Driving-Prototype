@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -111,18 +110,5 @@ public class CarController : MonoBehaviour
 
         rearLeftWheelCollider.motorTorque = verticalInput * maxTorque;
         rearRightWheelCollider.motorTorque = verticalInput * maxTorque;
-    }
-
-    void OnCollisionEnter(Collision collision)
-    {
-        Debug.Log($"[SOLID HIT] {collision.gameObject.name} | Parent: {collision.transform.parent?.name} | Impact: {collision.relativeVelocity.magnitude:F2} m/s");
-        ContactPoint contact = collision.GetContact(0);
-
-        Debug.Log($"[HIT] My '{contact.thisCollider.name}' hit '{contact.otherCollider.name}' | Speed: {collision.relativeVelocity.magnitude:F1} m/s");
-    }
-
-    void OnTriggerEnter(Collider other)
-    {
-        Debug.Log($"[TRIGGER HIT] {other.gameObject.name} | Parent: {other.transform.parent?.name}");
     }
 }
