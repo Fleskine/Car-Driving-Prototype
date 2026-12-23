@@ -23,6 +23,12 @@ public class ExperimentsCarController : MonoBehaviour
     [SerializeField] private Transform [] frontWheels;
     [SerializeField] private Transform [] rearWheels;
 
+    private Transform frontLeftWheelMesh;
+    private Transform frontRightWheelMesh;
+    // private Transform rearRightWheelMesh;
+    // private Transform rearLeftWheelMesh;
+
+
     private Rigidbody vehicleRigidbody;
     private InputAction moveAction;
     private float horizontalInput;
@@ -31,6 +37,9 @@ public class ExperimentsCarController : MonoBehaviour
     void Awake()
     {
         vehicleRigidbody = GetComponent<Rigidbody>();
+        Vector3 vehicleCenterOfMass = vehicleRigidbody.centerOfMass;
+        vehicleCenterOfMass.y -= 0.6f;
+        vehicleRigidbody.centerOfMass = vehicleCenterOfMass;
 
         Transform visualWheelsParent = transform.Find("Car_Wheels");
         int totalVisualWheels = visualWheelsParent.childCount;
@@ -39,8 +48,11 @@ public class ExperimentsCarController : MonoBehaviour
         {
             visualWheels[i] = visualWheelsParent.GetChild(i);
         }
+        
 
         frontWheels = GetWheelMeshPair("front", visualWheels);
+        SetIndividualWheelMeshes(frontWheels);
+
         rearWheels = GetWheelMeshPair("rear", visualWheels);
     }
 
@@ -59,7 +71,7 @@ public class ExperimentsCarController : MonoBehaviour
 
         SteerFrontWheels(frontLeftWheelCollider, frontRightWheelCollider);
 
-        isBraking = moveValue.y <= -0.01f;
+        isBraking = moveValue.y <= -1f;
         if(isBraking)
         {
             ApplyBraking();
@@ -69,8 +81,11 @@ public class ExperimentsCarController : MonoBehaviour
             Accelerate();
         }
 
-        // UpdateVisualWheelPose("front");
-        // UpdateVisualWheelPose("rear");
+        // Debug.Log($"Front Left Wheel Collider: {frontLeftWheelCollider}");
+        UpdateFrontVisualWheelPose(frontLeftWheelCollider, frontLeftWheelMesh);
+        UpdateFrontVisualWheelPose(frontRightWheelCollider, frontRightWheelMesh);
+        // UpdateVisualWheelPose(rearLeftWheelCollider, rearLeftWheelMesh);
+        // UpdateVisualWheelPose(rearRightWheelCollider, rearRightWheelMesh);
     }
 
     // Update is called once per frame
@@ -79,25 +94,45 @@ public class ExperimentsCarController : MonoBehaviour
         
     }
 
+    // Pairs wheel meshes into front and rear
     Transform[] GetWheelMeshPair(string wheelLocation, Transform [] wheels)
     {
         wheelLocation = wheelLocation.ToLower();
-        var wheelPair = new Transform[2];
+        var wheelPair = new Transform[wheelLocation == "front" ? 2 : 1];
+
         if(wheelLocation == "front")
         {
             wheelPair = wheels.Where(
-                visualWheel => transform.InverseTransformPoint(visualWheel.transform.position).z > vehicleRigidbody.centerOfMass.z)
+                visualWheel => transform.InverseTransformPoint(visualWheel.position).z > 0f)
             .ToArray();
         }
         else if(wheelLocation == "rear")
         {
             wheelPair = wheels.Where(
-            visualWheel => transform.InverseTransformPoint(visualWheel.transform.position).z < vehicleRigidbody.centerOfMass.z)
+                visualWheel => transform.InverseTransformPoint(visualWheel.position).z < 0f)
             .ToArray();
         }
         return wheelPair;
     }
 
+    // Assign individual wheel meshes from front wheel mesh pair
+    void SetIndividualWheelMeshes(Transform [] wheelMeshes)
+    {
+        for(int i = 0; i < wheelMeshes.Length; i++)
+        {
+            Vector3 localWheelPosition = transform.InverseTransformPoint(wheelMeshes[i].transform.position);
+            if(localWheelPosition.x > 0f)
+            {
+                frontRightWheelMesh = wheelMeshes[i];
+            }
+            else
+            {
+                frontLeftWheelMesh = wheelMeshes[i];
+            }
+        }
+    }
+
+    // Turns the front wheels
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
         currentSteerAngle = Mathf.MoveTowards(
@@ -109,27 +144,19 @@ public class ExperimentsCarController : MonoBehaviour
         frontRightCollider.steerAngle = currentSteerAngle;
     }
 
-    void UpdateVisualWheelPose(string wheelLocation)
+    // Matches front wheel meshes to their respective wheel colliders
+    void UpdateFrontVisualWheelPose(WheelCollider wheelCollider, Transform wheelMesh)
     {
-        wheelLocation = wheelLocation.ToLower();
-        if(wheelLocation == "front")
-        {
-            frontRightWheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
-            foreach(var wheelMesh in frontWheels)
-            {
-                wheelMesh.position = pos;
-                wheelMesh.rotation = rot;
-            }
-        }
-        else if(wheelLocation == "rear")
-        {
-            rearRightWheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
-            foreach(var wheelMesh in rearWheels)
-            {
-                wheelMesh.position = new Vector3(pos.x, pos.y, pos.z);
-                wheelMesh.rotation = rot;
-            }            
-        }
+        wheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
+        wheelMesh.position = pos;
+        wheelMesh.rotation = rot;
+    }
+
+    void UpdateRearVisualWheelPose(WheelCollider wheelCollider, Transform wheelMesh)
+    {
+        wheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
+        wheelMesh.position = pos;
+        wheelMesh.rotation = rot;
     }
 
     void ApplyBraking()
