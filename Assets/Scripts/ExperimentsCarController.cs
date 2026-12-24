@@ -63,15 +63,25 @@ public class ExperimentsCarController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move");
     }
 
-    void FixedUpdate()
+        // Update is called once per frame
+    void Update()
     {
         Vector2 moveValue = moveAction.ReadValue<Vector2>();
         horizontalInput = moveValue.x;
         verticalInput = moveValue.y;
 
+        isBraking = moveValue.y <= -0.1f;
+    }
+
+    void FixedUpdate()
+    {
+        // Vector2 moveValue = moveAction.ReadValue<Vector2>();
+        // horizontalInput = moveValue.x;
+        // verticalInput = moveValue.y;
+
         SteerFrontWheels(frontLeftWheelCollider, frontRightWheelCollider);
 
-        isBraking = moveValue.y <= -1f;
+        // isBraking = moveValue.y <= -1f;
         if(isBraking)
         {
             ApplyBraking();
@@ -86,12 +96,6 @@ public class ExperimentsCarController : MonoBehaviour
         UpdateFrontVisualWheelPose(frontRightWheelCollider, frontRightWheelMesh);
         // UpdateVisualWheelPose(rearLeftWheelCollider, rearLeftWheelMesh);
         // UpdateVisualWheelPose(rearRightWheelCollider, rearRightWheelMesh);
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
     }
 
     // Pairs wheel meshes into front and rear
@@ -135,9 +139,10 @@ public class ExperimentsCarController : MonoBehaviour
     // Turns the front wheels
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
+        float smootheningFactor = Mathf.Abs(horizontalInput) > 0.1f ? Mathf.Sign(horizontalInput) : 0f;
         currentSteerAngle = Mathf.MoveTowards(
             currentSteerAngle,
-            maxTurnAngle * horizontalInput,
+            maxTurnAngle * smootheningFactor,
             turnAngleDelta * Time.fixedDeltaTime
         );
         frontLeftCollider.steerAngle = currentSteerAngle;
