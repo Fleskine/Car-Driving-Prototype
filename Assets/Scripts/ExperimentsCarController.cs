@@ -26,8 +26,8 @@ public class ExperimentsCarController : MonoBehaviour
     private Transform frontLeftWheelMesh;
     private Transform frontRightWheelMesh;
     private Transform steeringWheelMesh;
-    // private Transform rearRightWheelMesh;
-    // private Transform rearLeftWheelMesh;
+    private Material leftIndicator;
+    private Material brakeLights;
 
 
     private Rigidbody vehicleRigidbody;
@@ -52,11 +52,14 @@ public class ExperimentsCarController : MonoBehaviour
         
 
         frontWheels = GetWheelMeshPair("front", visualWheels);
-        SetIndividualWheelMeshes(frontWheels);
-
         rearWheels = GetWheelMeshPair("rear", visualWheels);
 
+        SetIndividualWheelMeshes(frontWheels);
+
         steeringWheelMesh = transform.Find("Car_Steering_Wheel");
+
+        Material [] vehicleMaterials = GetVehicleMaterials();
+        InitMaterialRefs(vehicleMaterials);
     }
 
 
@@ -139,7 +142,7 @@ public class ExperimentsCarController : MonoBehaviour
         }
     }
 
-    // Turns the front wheels
+    // Turns the front wheels & steering
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
         float smootheningFactor = Mathf.Abs(horizontalInput) > 0.1f ? Mathf.Sign(horizontalInput) : 0f;
@@ -171,11 +174,11 @@ public class ExperimentsCarController : MonoBehaviour
 
     void ApplyBraking()
     {
+        TurnOnBrakeLights();
         rearLeftWheelCollider.motorTorque = 0f;
         rearRightWheelCollider.motorTorque = 0f;
         
         float currentBrakeForce = Mathf.Abs(verticalInput) * brakeTorque;
-
         rearLeftWheelCollider.brakeTorque = currentBrakeForce;
         rearRightWheelCollider.brakeTorque = currentBrakeForce;
         frontLeftWheelCollider.brakeTorque = currentBrakeForce;
@@ -184,6 +187,7 @@ public class ExperimentsCarController : MonoBehaviour
 
     void Accelerate()
     {
+        TurnOffBrakeLights();
         rearLeftWheelCollider.brakeTorque = 0f;
         rearRightWheelCollider.brakeTorque = 0f;
         frontLeftWheelCollider.brakeTorque = 0f;
@@ -191,5 +195,31 @@ public class ExperimentsCarController : MonoBehaviour
 
         rearLeftWheelCollider.motorTorque = verticalInput * maxTorque;
         rearRightWheelCollider.motorTorque = verticalInput * maxTorque;
+    }
+
+    // Returns an array of materials linked to various vehicle parts
+    Material[] GetVehicleMaterials()
+    {
+        return transform.Find("Base_Car")
+            .GetComponent<Renderer>()
+            .materials;
+    }
+
+    // Initialises material references with specified vehicle material parts
+    void InitMaterialRefs(Material [] vehicleMaterials)
+    {
+        brakeLights = vehicleMaterials[5];
+    }
+
+    void TurnOnBrakeLights()
+    {
+        brakeLights.EnableKeyword("_EMISSION");
+        brakeLights.SetColor("_EmissionColor", Color.red * 5f);
+    }
+
+    void TurnOffBrakeLights()
+    {
+        brakeLights.SetColor("_EmissionColor", Color.red * 1f);
+        brakeLights.DisableKeyword("_EMISSION");
     }
 }
