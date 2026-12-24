@@ -37,7 +37,7 @@ public class PlayerController : MonoBehaviour
 
     public void ResetPlayerPosition()
     {
-        transform.position = new Vector3(0, 0, 0);
+        transform.position = new Vector3(transform.position.x, 0, 0);
         transform.rotation = Quaternion.identity;
     }
 }

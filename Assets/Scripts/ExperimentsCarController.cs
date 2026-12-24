@@ -25,6 +25,7 @@ public class ExperimentsCarController : MonoBehaviour
 
     private Transform frontLeftWheelMesh;
     private Transform frontRightWheelMesh;
+    private Transform steeringWheelMesh;
     // private Transform rearRightWheelMesh;
     // private Transform rearLeftWheelMesh;
 
@@ -54,6 +55,8 @@ public class ExperimentsCarController : MonoBehaviour
         SetIndividualWheelMeshes(frontWheels);
 
         rearWheels = GetWheelMeshPair("rear", visualWheels);
+
+        steeringWheelMesh = transform.Find("Car_Steering_Wheel");
     }
 
 
@@ -147,6 +150,8 @@ public class ExperimentsCarController : MonoBehaviour
         );
         frontLeftCollider.steerAngle = currentSteerAngle;
         frontRightCollider.steerAngle = currentSteerAngle;
+
+        steeringWheelMesh.localRotation = Quaternion.Euler(0f, 0f, -currentSteerAngle * 10f);;
     }
 
     // Matches front wheel meshes to their respective wheel colliders
