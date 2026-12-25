@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -11,6 +12,7 @@ public class ExperimentsCarController : MonoBehaviour
     [SerializeField] private float turnAngleDelta = 30f;
     [SerializeField] private float currentSteerAngle = 0f;
     private bool isBraking = false;
+    private bool isReversing = false;
 
 
     [Header("Wheel Colliders")]
@@ -32,8 +34,9 @@ public class ExperimentsCarController : MonoBehaviour
 
     private Rigidbody vehicleRigidbody;
     private InputAction moveAction;
-    private float horizontalInput;
-    private float verticalInput;
+    private InputAction toggleReverseAction;
+    private float sideInput;
+    private float forwardInput;
 
     void Awake()
     {
@@ -67,24 +70,22 @@ public class ExperimentsCarController : MonoBehaviour
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
+        toggleReverseAction = InputSystem.actions.FindAction("ToggleReverse");
     }
 
         // Update is called once per frame
     void Update()
     {
         Vector2 moveValue = moveAction.ReadValue<Vector2>();
-        horizontalInput = moveValue.x;
-        verticalInput = moveValue.y;
+        sideInput = moveValue.x;
+        forwardInput = moveValue.y;
 
-        isBraking = moveValue.y <= -0.1f;
+        isBraking = forwardInput <= -0.1f;
+        ToggleReverseMode();
     }
 
     void FixedUpdate()
     {
-        // Vector2 moveValue = moveAction.ReadValue<Vector2>();
-        // horizontalInput = moveValue.x;
-        // verticalInput = moveValue.y;
-
         SteerFrontWheels(frontLeftWheelCollider, frontRightWheelCollider);
 
         // isBraking = moveValue.y <= -1f;
@@ -97,11 +98,9 @@ public class ExperimentsCarController : MonoBehaviour
             Accelerate();
         }
 
-        // Debug.Log($"Front Left Wheel Collider: {frontLeftWheelCollider}");
+
         UpdateFrontVisualWheelPose(frontLeftWheelCollider, frontLeftWheelMesh);
         UpdateFrontVisualWheelPose(frontRightWheelCollider, frontRightWheelMesh);
-        // UpdateVisualWheelPose(rearLeftWheelCollider, rearLeftWheelMesh);
-        // UpdateVisualWheelPose(rearRightWheelCollider, rearRightWheelMesh);
     }
 
     // Pairs wheel meshes into front and rear
@@ -145,7 +144,7 @@ public class ExperimentsCarController : MonoBehaviour
     // Turns the front wheels & steering
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
-        float smootheningFactor = Mathf.Abs(horizontalInput) > 0.1f ? Mathf.Sign(horizontalInput) : 0f;
+        float smootheningFactor = Mathf.Abs(sideInput) > 0.1f ? Mathf.Sign(sideInput) : 0f;
         currentSteerAngle = Mathf.MoveTowards(
             currentSteerAngle,
             maxTurnAngle * smootheningFactor,
@@ -178,7 +177,7 @@ public class ExperimentsCarController : MonoBehaviour
         rearLeftWheelCollider.motorTorque = 0f;
         rearRightWheelCollider.motorTorque = 0f;
         
-        float currentBrakeForce = Mathf.Abs(verticalInput) * brakeTorque;
+        float currentBrakeForce = Mathf.Abs(forwardInput) * brakeTorque;
         rearLeftWheelCollider.brakeTorque = currentBrakeForce;
         rearRightWheelCollider.brakeTorque = currentBrakeForce;
         frontLeftWheelCollider.brakeTorque = currentBrakeForce;
@@ -193,8 +192,17 @@ public class ExperimentsCarController : MonoBehaviour
         frontLeftWheelCollider.brakeTorque = 0f;
         frontRightWheelCollider.brakeTorque = 0f; 
 
-        rearLeftWheelCollider.motorTorque = verticalInput * maxTorque;
-        rearRightWheelCollider.motorTorque = verticalInput * maxTorque;
+        if(isReversing)
+        {
+            forwardInput *= -1;
+            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque;
+            rearRightWheelCollider.motorTorque = forwardInput * maxTorque;
+        }
+        else
+        {
+            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque;
+            rearRightWheelCollider.motorTorque = forwardInput * maxTorque;
+        }
     }
 
     // Returns an array of materials linked to various vehicle parts
@@ -221,5 +229,18 @@ public class ExperimentsCarController : MonoBehaviour
     {
         brakeLights.SetColor("_EmissionColor", Color.red * 1f);
         brakeLights.DisableKeyword("_EMISSION");
+    }
+
+    void ToggleReverseMode()
+    {
+        if(toggleReverseAction.WasPressedThisFrame())
+        {
+            float forwardSpeed = transform.InverseTransformDirection(vehicleRigidbody.linearVelocity).z;
+
+            if(Math.Abs(forwardSpeed) < 0.5f)
+            {
+                isReversing = !isReversing;
+            }
+        }
     }
 }
