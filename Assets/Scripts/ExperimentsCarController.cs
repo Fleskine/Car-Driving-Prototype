@@ -30,6 +30,7 @@ public class ExperimentsCarController : MonoBehaviour
     private Transform steeringWheelMesh;
     private Material leftIndicator;
     private Material brakeLights;
+    private Material reverseLights;
 
 
     private Rigidbody vehicleRigidbody;
@@ -80,24 +81,23 @@ public class ExperimentsCarController : MonoBehaviour
         sideInput = moveValue.x;
         forwardInput = moveValue.y;
 
-        isBraking = forwardInput <= -0.1f;
         ToggleReverseMode();
+        ToggleReverseLights(isReversing);
     }
 
     void FixedUpdate()
     {
         SteerFrontWheels(frontLeftWheelCollider, frontRightWheelCollider);
 
-        // isBraking = moveValue.y <= -1f;
+        isBraking = forwardInput <= -0.1f;
         if(isBraking)
         {
             ApplyBraking();
         }
         else
         {
-            Accelerate();
+            Accelerate(isReversing);
         }
-
 
         UpdateFrontVisualWheelPose(frontLeftWheelCollider, frontLeftWheelMesh);
         UpdateFrontVisualWheelPose(frontRightWheelCollider, frontRightWheelMesh);
@@ -164,16 +164,9 @@ public class ExperimentsCarController : MonoBehaviour
         wheelMesh.rotation = rot;
     }
 
-    void UpdateRearVisualWheelPose(WheelCollider wheelCollider, Transform wheelMesh)
-    {
-        wheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
-        wheelMesh.position = pos;
-        wheelMesh.rotation = rot;
-    }
-
     void ApplyBraking()
     {
-        TurnOnBrakeLights();
+        ToggleBrakeLights(true);
         rearLeftWheelCollider.motorTorque = 0f;
         rearRightWheelCollider.motorTorque = 0f;
         
@@ -184,9 +177,10 @@ public class ExperimentsCarController : MonoBehaviour
         frontRightWheelCollider.brakeTorque = currentBrakeForce; 
     }
 
-    void Accelerate()
+    void Accelerate(bool isReversing)
     {
-        TurnOffBrakeLights();
+        Debug.Log($"isReversing: {isReversing} | Forward Input : {forwardInput}");
+        ToggleBrakeLights(false);
         rearLeftWheelCollider.brakeTorque = 0f;
         rearRightWheelCollider.brakeTorque = 0f;
         frontLeftWheelCollider.brakeTorque = 0f;
@@ -194,12 +188,12 @@ public class ExperimentsCarController : MonoBehaviour
 
         if(isReversing)
         {
-            forwardInput *= -1;
-            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque;
-            rearRightWheelCollider.motorTorque = forwardInput * maxTorque;
+            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque * -1;
+            rearRightWheelCollider.motorTorque = forwardInput * maxTorque * -1;
         }
         else
         {
+            // forwardInput *= -1;
             rearLeftWheelCollider.motorTorque = forwardInput * maxTorque;
             rearRightWheelCollider.motorTorque = forwardInput * maxTorque;
         }
@@ -216,21 +210,26 @@ public class ExperimentsCarController : MonoBehaviour
     // Initialises material references with specified vehicle material parts
     void InitMaterialRefs(Material [] vehicleMaterials)
     {
+        reverseLights = vehicleMaterials[4];
         brakeLights = vehicleMaterials[5];
     }
 
-    void TurnOnBrakeLights()
+    // Toggle brake lights 
+    void ToggleBrakeLights(bool turnOn)
     {
-        brakeLights.EnableKeyword("_EMISSION");
-        brakeLights.SetColor("_EmissionColor", Color.red * 5f);
+        if(turnOn)
+        {
+            brakeLights.EnableKeyword("_EMISSION");
+            brakeLights.SetColor("_EmissionColor", Color.red * 4f);
+        }
+        else
+        {
+            brakeLights.SetColor("_EmissionColor", new Color32(113, 0, 0, 0));
+            brakeLights.DisableKeyword("_EMISSION");
+        }
     }
 
-    void TurnOffBrakeLights()
-    {
-        brakeLights.SetColor("_EmissionColor", Color.red * 1f);
-        brakeLights.DisableKeyword("_EMISSION");
-    }
-
+    // Switching into reverse or drive 
     void ToggleReverseMode()
     {
         if(toggleReverseAction.WasPressedThisFrame())
@@ -243,4 +242,20 @@ public class ExperimentsCarController : MonoBehaviour
             }
         }
     }
+
+    // Toggle reverse lights
+    void ToggleReverseLights(bool isReversing)
+    {
+        if(isReversing)
+        {
+            reverseLights.EnableKeyword("_EMISSION");
+            reverseLights.SetColor("_EmissionColor", Color.white);
+        }
+        else
+        {
+            reverseLights.DisableKeyword("_EMISSION");
+            reverseLights.SetColor("_EmissionColor", Color.red * 1f);
+        }
+    }
+
 }
