@@ -8,6 +8,7 @@ public class ExperimentsCarController : MonoBehaviour
     [Header("Motion Properties")]
     [SerializeField] private float maxTorque = 1500f;
     [SerializeField] private float brakeTorque = 1300f;
+    [SerializeField] private float brakingFactor = -1f;
     [SerializeField] private float maxTurnAngle = 30f;
     [SerializeField] private float turnAngleDelta = 30f;
     [SerializeField] private float currentSteerAngle = 0f;
@@ -28,16 +29,27 @@ public class ExperimentsCarController : MonoBehaviour
     private Transform frontLeftWheelMesh;
     private Transform frontRightWheelMesh;
     private Transform steeringWheelMesh;
+
+    private bool isBlinkOn = false;
     private Material leftIndicator;
+    private Material rightIndicator;
     private Material brakeLights;
     private Material reverseLights;
 
+    private float timeElapsed;
+    private float blinkInterval = 0.5f;
 
     private Rigidbody vehicleRigidbody;
     private InputAction moveAction;
-    private InputAction toggleReverseAction;
+    private InputAction reverseToggleAction;
+    private InputAction indicatorToggleAction;
+
     private float sideInput;
     private float forwardInput;
+    private float indicatorToggleValue;
+    private bool isLeftIndicating = false;
+    private bool isRightIndicating = false;
+
 
     void Awake()
     {
@@ -71,18 +83,25 @@ public class ExperimentsCarController : MonoBehaviour
     void Start()
     {
         moveAction = InputSystem.actions.FindAction("Move");
-        toggleReverseAction = InputSystem.actions.FindAction("ToggleReverse");
+        reverseToggleAction = InputSystem.actions.FindAction("ToggleReverse");
+        indicatorToggleAction = InputSystem.actions.FindAction("Indicate");
     }
 
-        // Update is called once per frame
+    // Update is called once per frame
     void Update()
     {
         Vector2 moveValue = moveAction.ReadValue<Vector2>();
         sideInput = moveValue.x;
         forwardInput = moveValue.y;
 
+        indicatorToggleValue = indicatorToggleAction.ReadValue<float>();
+
         ToggleReverseMode();
         ToggleReverseLights(isReversing);
+
+        ToggleIndicator();
+        UpdateIndicatorMesh(leftIndicator, isLeftIndicating);
+        UpdateIndicatorMesh(rightIndicator, isRightIndicating);
     }
 
     void FixedUpdate()
@@ -179,7 +198,6 @@ public class ExperimentsCarController : MonoBehaviour
 
     void Accelerate(bool isReversing)
     {
-        Debug.Log($"isReversing: {isReversing} | Forward Input : {forwardInput}");
         ToggleBrakeLights(false);
         rearLeftWheelCollider.brakeTorque = 0f;
         rearRightWheelCollider.brakeTorque = 0f;
@@ -188,12 +206,11 @@ public class ExperimentsCarController : MonoBehaviour
 
         if(isReversing)
         {
-            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque * -1;
-            rearRightWheelCollider.motorTorque = forwardInput * maxTorque * -1;
+            rearLeftWheelCollider.motorTorque = forwardInput * maxTorque * brakingFactor;
+            rearRightWheelCollider.motorTorque = forwardInput * maxTorque * brakingFactor;
         }
         else
         {
-            // forwardInput *= -1;
             rearLeftWheelCollider.motorTorque = forwardInput * maxTorque;
             rearRightWheelCollider.motorTorque = forwardInput * maxTorque;
         }
@@ -210,6 +227,8 @@ public class ExperimentsCarController : MonoBehaviour
     // Initialises material references with specified vehicle material parts
     void InitMaterialRefs(Material [] vehicleMaterials)
     {
+        leftIndicator = vehicleMaterials[2];
+        rightIndicator = vehicleMaterials[6];
         reverseLights = vehicleMaterials[4];
         brakeLights = vehicleMaterials[5];
     }
@@ -232,7 +251,7 @@ public class ExperimentsCarController : MonoBehaviour
     // Switching into reverse or drive 
     void ToggleReverseMode()
     {
-        if(toggleReverseAction.WasPressedThisFrame())
+        if(reverseToggleAction.WasPressedThisFrame())
         {
             float forwardSpeed = transform.InverseTransformDirection(vehicleRigidbody.linearVelocity).z;
 
@@ -255,6 +274,52 @@ public class ExperimentsCarController : MonoBehaviour
         {
             reverseLights.DisableKeyword("_EMISSION");
             reverseLights.SetColor("_EmissionColor", Color.red * 1f);
+        }
+    }
+
+    // Toggle left or right indicator
+    void ToggleIndicator()
+    {
+        if(indicatorToggleAction.WasPressedThisFrame())
+        {
+            if(indicatorToggleValue < 0.1) // Left
+            {
+                isLeftIndicating = !isLeftIndicating;
+                if(isRightIndicating) isRightIndicating = false;
+            }
+            else if(indicatorToggleValue > 0.1) // Right
+            {
+                isRightIndicating = !isRightIndicating;
+                if(isLeftIndicating) isLeftIndicating = false;
+            } 
+
+            CancelInvoke(nameof(FlipBlink));
+            if (isLeftIndicating || isRightIndicating)
+            {
+                isBlinkOn = false; 
+                InvokeRepeating(nameof(FlipBlink), 0f, blinkInterval);
+            }
+            else
+            {
+                isBlinkOn = false;
+            }
+        }
+    }
+
+    // Update blinker state tracker
+    void FlipBlink() => isBlinkOn = !isBlinkOn;
+
+    // Visually blink the indicator on or off
+    void UpdateIndicatorMesh(Material indicatorMesh, bool isIndicating)
+    {
+        if(isIndicating && isBlinkOn)
+        {    
+            indicatorMesh.EnableKeyword("_EMISSION");
+            indicatorMesh.SetColor("_EmissionColor", Color.orange * 2f);
+        }
+        else
+        {
+            indicatorMesh.DisableKeyword("_EMISSION");
         }
     }
 
