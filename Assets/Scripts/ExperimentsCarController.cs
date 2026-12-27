@@ -36,7 +36,6 @@ public class ExperimentsCarController : MonoBehaviour
     private Material brakeLights;
     private Material reverseLights;
 
-    private float timeElapsed;
     private float blinkInterval = 0.5f;
 
     private Rigidbody vehicleRigidbody;
@@ -102,6 +101,8 @@ public class ExperimentsCarController : MonoBehaviour
         ToggleIndicator();
         UpdateIndicatorMesh(leftIndicator, isLeftIndicating);
         UpdateIndicatorMesh(rightIndicator, isRightIndicating);
+
+        
     }
 
     void FixedUpdate()

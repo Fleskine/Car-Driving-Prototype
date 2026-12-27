@@ -115,6 +115,16 @@
                     "interactions": "",
                     "initialStateCheck": true,
                     "priority": 0
+                },
+                {
+                    "name": "ToggleHeadLights",
+                    "type": "Button",
+                    "id": "449e06b9-9103-4ea1-9113-5c3187dc3e8d",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -546,6 +556,17 @@
                     "action": "Indicate",
                     "isComposite": false,
                     "isPartOfComposite": true
+                },
+                {
+                    "name": "",
+                    "id": "493f95d8-d303-4046-bd03-8c2240690df2",
+                    "path": "<Keyboard>/l",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "ToggleHeadLights",
+                    "isComposite": false,
+                    "isPartOfComposite": false
                 }
             ]
         },

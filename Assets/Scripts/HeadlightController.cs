@@ -1,0 +1,94 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class HeadlightController : MonoBehaviour
+{
+    private enum LightBeamStates
+    {
+        Off,
+        LowBeam,
+        HighBeam
+    }
+
+    LightBeamStates currentLightBeamState;
+    private Light [] headlights;
+    private Material headLightMaterial;
+
+    private InputAction headlightsToggleAction;
+    void Awake()
+    {
+        // Getting SpotLight components for headlights
+        headlights = transform.Find("Headlights")
+            .GetComponentsInChildren<Light>(true);
+
+        // Getting materials for headlights
+        headLightMaterial = transform.Find("Base_Car")
+            .GetComponent<Renderer>()
+            .materials[3];
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        currentLightBeamState = LightBeamStates.Off;
+
+        headlightsToggleAction =  InputSystem.actions.FindAction("ToggleHeadLights");
+
+        headLightMaterial.DisableKeyword("_EMISSION");
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        ToggleHeadlightStates();
+        ToggleHeadLights(currentLightBeamState);
+    }
+
+    // Track current light setting
+    void ToggleHeadlightStates()
+    {
+        if(headlightsToggleAction.WasPressedThisFrame())
+        {
+            if(currentLightBeamState == LightBeamStates.Off)
+            {
+                currentLightBeamState = LightBeamStates.LowBeam;
+            }
+            else if(currentLightBeamState == LightBeamStates.LowBeam)
+            {
+                currentLightBeamState = LightBeamStates.HighBeam;
+            }
+            else
+            {
+                currentLightBeamState = LightBeamStates.Off;
+            }
+        }
+    }
+
+    // Update headlights' visual state
+    void ToggleHeadLights(LightBeamStates lightBeamState)
+    {
+        if(lightBeamState == LightBeamStates.Off)
+        {
+            foreach (var headlight in headlights)
+            {
+                headlight.enabled = false;
+            }
+            headLightMaterial.DisableKeyword("_EMISSION");
+        }
+        else
+        {
+            float colourIntensity = lightBeamState == LightBeamStates.LowBeam ? 1f : 2.5f;
+            float lightIntensity = lightBeamState == LightBeamStates.LowBeam ? 20f : 30f;
+            float lightRange = lightBeamState == LightBeamStates.LowBeam ? 10f : 20f;
+            
+            foreach (var headlight in headlights)
+            {
+                headlight.enabled = true;
+                headlight.intensity = lightIntensity;
+                headlight.range = lightRange;
+            }
+            headLightMaterial.EnableKeyword("_EMISSION");
+            headLightMaterial.SetColor("_EmissionColor", Color.white * colourIntensity);
+        }
+    }
+}
