@@ -164,6 +164,7 @@ public class ExperimentsCarController : MonoBehaviour
     // Turns the front wheels & steering
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
+        maxTurnAngle = (vehicleRigidbody.linearVelocity.magnitude * 3.6f) >= 50f ? 15f : 30f; 
         float smootheningFactor = Mathf.Abs(sideInput) > 0.1f ? Mathf.Sign(sideInput) : 0f;
         currentSteerAngle = Mathf.MoveTowards(
             currentSteerAngle,
