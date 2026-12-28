@@ -32,7 +32,7 @@ public class HeadlightController : MonoBehaviour
     {
         currentLightBeamState = LightBeamStates.Off;
 
-        headlightsToggleAction =  InputSystem.actions.FindAction("ToggleHeadLights");
+        headlightsToggleAction = InputSystem.actions.FindAction("ToggleHeadLights");
 
         headLightMaterial.DisableKeyword("_EMISSION");
     }

@@ -10,7 +10,7 @@ public class ExperimentsCarController : MonoBehaviour
     [SerializeField] private float brakeTorque = 1300f;
     [SerializeField] private float brakingFactor = -1f;
     [SerializeField] private float maxTurnAngle = 30f;
-    [SerializeField] private float turnAngleDelta = 30f;
+    [SerializeField] private float turnAngleDelta = 90f;
     [SerializeField] private float currentSteerAngle = 0f;
     private bool isBraking = false;
     private bool isReversing = false;
@@ -54,7 +54,7 @@ public class ExperimentsCarController : MonoBehaviour
     {
         vehicleRigidbody = GetComponent<Rigidbody>();
         Vector3 vehicleCenterOfMass = vehicleRigidbody.centerOfMass;
-        vehicleCenterOfMass.y -= 0.6f;
+        vehicleCenterOfMass.y -= 0.9f;
         vehicleRigidbody.centerOfMass = vehicleCenterOfMass;
 
         Transform visualWheelsParent = transform.Find("Car_Wheels");
@@ -164,7 +164,10 @@ public class ExperimentsCarController : MonoBehaviour
     // Turns the front wheels & steering
     void SteerFrontWheels(WheelCollider frontLeftCollider, WheelCollider frontRightCollider)
     {
-        maxTurnAngle = (vehicleRigidbody.linearVelocity.magnitude * 3.6f) >= 50f ? 15f : 30f; 
+        // maxTurnAngle = (vehicleRigidbody.linearVelocity.magnitude * 3.6f) >= 50f ? 15f : 30f; 
+        float speedKmh = vehicleRigidbody.linearVelocity.magnitude * 3.6f;
+        float speedFactor = Mathf.InverseLerp(0f, 100f, speedKmh);
+        maxTurnAngle = Mathf.Lerp(30f, 8f, speedFactor);
         float smootheningFactor = Mathf.Abs(sideInput) > 0.1f ? Mathf.Sign(sideInput) : 0f;
         currentSteerAngle = Mathf.MoveTowards(
             currentSteerAngle,
@@ -174,7 +177,7 @@ public class ExperimentsCarController : MonoBehaviour
         frontLeftCollider.steerAngle = currentSteerAngle;
         frontRightCollider.steerAngle = currentSteerAngle;
 
-        steeringWheelMesh.localRotation = Quaternion.Euler(0f, 0f, -currentSteerAngle * 10f);;
+        steeringWheelMesh.localRotation = Quaternion.Euler(0f, 0f, -currentSteerAngle * 10f);
     }
 
     // Matches front wheel meshes to their respective wheel colliders
@@ -270,12 +273,11 @@ public class ExperimentsCarController : MonoBehaviour
         if(isReversing)
         {
             reverseLights.EnableKeyword("_EMISSION");
-            reverseLights.SetColor("_EmissionColor", Color.white);
+            reverseLights.SetColor("_EmissionColor", Color.white * 0.85f);
         }
         else
         {
             reverseLights.DisableKeyword("_EMISSION");
-            reverseLights.SetColor("_EmissionColor", Color.red * 1f);
         }
     }
 
