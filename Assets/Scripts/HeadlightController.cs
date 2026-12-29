@@ -12,7 +12,9 @@ public class HeadlightController : MonoBehaviour
 
     LightBeamStates currentLightBeamState;
     private Light [] headlights;
-    private Material headLightMaterial;
+    private Renderer vehicleRenderer;
+    private Material headLightsMaterial;
+    private Material brakeLightsMaterial;
 
     private InputAction headlightsToggleAction;
     void Awake()
@@ -20,11 +22,16 @@ public class HeadlightController : MonoBehaviour
         // Getting SpotLight components for headlights
         headlights = transform.Find("Headlights")
             .GetComponentsInChildren<Light>(true);
+        
+        // Getting car renderer containing materials
+        vehicleRenderer = transform.Find("Base_Car").
+            GetComponent<Renderer>();
 
-        // Getting materials for headlights
-        headLightMaterial = transform.Find("Base_Car")
-            .GetComponent<Renderer>()
-            .materials[3];
+        // Brake lights material
+        brakeLightsMaterial = vehicleRenderer.materials[5];
+
+        // Headlights material
+        headLightsMaterial = vehicleRenderer.materials[3];
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -34,7 +41,7 @@ public class HeadlightController : MonoBehaviour
 
         headlightsToggleAction = InputSystem.actions.FindAction("ToggleHeadLights");
 
-        headLightMaterial.DisableKeyword("_EMISSION");
+        headLightsMaterial.DisableKeyword("_EMISSION");
     }
 
     // Update is called once per frame
@@ -73,7 +80,7 @@ public class HeadlightController : MonoBehaviour
             {
                 headlight.enabled = false;
             }
-            headLightMaterial.DisableKeyword("_EMISSION");
+            headLightsMaterial.DisableKeyword("_EMISSION");
         }
         else
         {
@@ -87,8 +94,15 @@ public class HeadlightController : MonoBehaviour
                 headlight.intensity = lightIntensity;
                 headlight.range = lightRange;
             }
-            headLightMaterial.EnableKeyword("_EMISSION");
-            headLightMaterial.SetColor("_EmissionColor", Color.white * colourIntensity);
+            headLightsMaterial.EnableKeyword("_EMISSION");
+            headLightsMaterial.SetColor("_EmissionColor", Color.white * colourIntensity);
+            ToggleBrakeLightsOnHeadlightsActive();
         }
+    }
+
+    void ToggleBrakeLightsOnHeadlightsActive()
+    {
+        brakeLightsMaterial.EnableKeyword("_EMISSION");
+        brakeLightsMaterial.SetColor("_EmissionColor", Color.red * 0.2f);
     }
 }
