@@ -24,10 +24,11 @@ public class ExperimentsCarController : MonoBehaviour
 
 
     [SerializeField] private Transform [] frontWheels;
-    [SerializeField] private Transform [] rearWheels;
+    // [SerializeField] private Transform [] rearWheels;
 
     private Transform frontLeftWheelMesh;
     private Transform frontRightWheelMesh;
+    private Transform [] rearWheelsAxleMesh;
     private Transform steeringWheelMesh;
 
     private bool isBlinkOn = false;
@@ -67,7 +68,7 @@ public class ExperimentsCarController : MonoBehaviour
         
 
         frontWheels = GetWheelMeshPair("front", visualWheels);
-        rearWheels = GetWheelMeshPair("rear", visualWheels);
+        rearWheelsAxleMesh = GetWheelMeshPair("rear", visualWheels);
 
         SetIndividualWheelMeshes(frontWheels);
 
@@ -100,9 +101,7 @@ public class ExperimentsCarController : MonoBehaviour
 
         ToggleIndicator();
         UpdateIndicatorMesh(leftIndicator, isLeftIndicating);
-        UpdateIndicatorMesh(rightIndicator, isRightIndicating);
-
-        
+        UpdateIndicatorMesh(rightIndicator, isRightIndicating);        
     }
 
     void FixedUpdate()
@@ -121,6 +120,9 @@ public class ExperimentsCarController : MonoBehaviour
 
         UpdateFrontVisualWheelPose(frontLeftWheelCollider, frontLeftWheelMesh);
         UpdateFrontVisualWheelPose(frontRightWheelCollider, frontRightWheelMesh);
+        UpdateRearWheelPose(rearLeftWheelCollider, rearWheelsAxleMesh);
+        UpdateRearWheelPose(rearRightWheelCollider, rearWheelsAxleMesh);
+
     }
 
     // Pairs wheel meshes into front and rear
@@ -186,6 +188,15 @@ public class ExperimentsCarController : MonoBehaviour
         wheelCollider.GetWorldPose(out Vector3 pos, out Quaternion rot);
         wheelMesh.position = pos;
         wheelMesh.rotation = rot;
+    }
+
+    void UpdateRearWheelPose(WheelCollider wheelCollider, Transform [] rearWheelAxleMesh)
+    {
+        wheelCollider.GetWorldPose(out _, out Quaternion rot);
+        foreach(var wheel in rearWheelAxleMesh)
+        {
+            wheel.rotation = rot;
+        }
     }
 
     void ApplyBraking()
