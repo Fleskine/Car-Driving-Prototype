@@ -15,6 +15,8 @@ public class HeadlightController : MonoBehaviour
     private Renderer vehicleRenderer;
     private Material headLightsMaterial;
     private Material brakeLightsMaterial;
+    private InputAction moveAction;
+    private float forwardInput;
 
     private InputAction headlightsToggleAction;
     void Awake()
@@ -42,11 +44,15 @@ public class HeadlightController : MonoBehaviour
         headlightsToggleAction = InputSystem.actions.FindAction("ToggleHeadLights");
 
         headLightsMaterial.DisableKeyword("_EMISSION");
+
+        moveAction = InputSystem.actions.FindAction("Move");
     }
 
     // Update is called once per frame
     void Update()
     {
+        forwardInput = moveAction.ReadValue<Vector2>().y;
+        Debug.Log($"Forward Input: {forwardInput}");
         ToggleHeadlightStates();
         ToggleHeadLights(currentLightBeamState);
     }
@@ -102,6 +108,8 @@ public class HeadlightController : MonoBehaviour
 
     void ToggleBrakeLightsOnHeadlightsActive()
     {
+        // Fixing brake intensity on headlights pending
+
         brakeLightsMaterial.EnableKeyword("_EMISSION");
         brakeLightsMaterial.SetColor("_EmissionColor", Color.red * 0.2f);
     }
