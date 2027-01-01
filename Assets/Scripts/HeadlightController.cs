@@ -108,9 +108,16 @@ public class HeadlightController : MonoBehaviour
 
     void ToggleBrakeLightsOnHeadlightsActive()
     {
-        // Fixing brake intensity on headlights pending
-
-        brakeLightsMaterial.EnableKeyword("_EMISSION");
-        brakeLightsMaterial.SetColor("_EmissionColor", Color.red * 0.2f);
+        // Maintain brake lights intensity if braking, otherwise reduce intensity 
+        if(forwardInput < 0)
+        {
+            brakeLightsMaterial.EnableKeyword("_EMISSION");
+            brakeLightsMaterial.SetColor("_EmissionColor", Color.red * 4f);
+        }
+        else
+        {
+            brakeLightsMaterial.EnableKeyword("_EMISSION");
+            brakeLightsMaterial.SetColor("_EmissionColor", Color.red * 0.2f);
+        }
     }
 }
