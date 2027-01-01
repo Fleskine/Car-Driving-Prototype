@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -50,6 +51,8 @@ public class ExperimentsCarController : MonoBehaviour
     private bool isLeftIndicating = false;
     private bool isRightIndicating = false;
 
+    private TextMeshProUGUI speedDisplayText;
+
 
     void Awake()
     {
@@ -76,6 +79,8 @@ public class ExperimentsCarController : MonoBehaviour
 
         Material [] vehicleMaterials = GetVehicleMaterials();
         InitMaterialRefs(vehicleMaterials);
+
+        speedDisplayText = GetComponentInChildren<TextMeshProUGUI>();  
     }
 
 
@@ -85,6 +90,8 @@ public class ExperimentsCarController : MonoBehaviour
         moveAction = InputSystem.actions.FindAction("Move");
         reverseToggleAction = InputSystem.actions.FindAction("ToggleReverse");
         indicatorToggleAction = InputSystem.actions.FindAction("Indicate");
+
+        speedDisplayText.text = "0 km/h";
     }
 
     // Update is called once per frame
@@ -123,6 +130,7 @@ public class ExperimentsCarController : MonoBehaviour
         UpdateRearWheelPose(rearLeftWheelCollider, rearWheelsAxleMesh);
         UpdateRearWheelPose(rearRightWheelCollider, rearWheelsAxleMesh);
 
+        displaySpeed();
     }
 
     // Pairs wheel meshes into front and rear
@@ -336,6 +344,13 @@ public class ExperimentsCarController : MonoBehaviour
         {
             indicatorMesh.DisableKeyword("_EMISSION");
         }
+    }
+
+    // Displays speed in km/h
+    void displaySpeed()
+    {
+        int linearSpeed = (int) (vehicleRigidbody.linearVelocity.magnitude * 3.6f);
+        speedDisplayText.text = $"{linearSpeed} km/h";
     }
 
 }
